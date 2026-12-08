@@ -1,10 +1,13 @@
 from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.config import PROJECT_NAME
+from app.db import init_db
 from app.routers import api
 from app.seed import seed_if_empty
 
+init_db()
 seed_if_empty()
 
 app = FastAPI(title=PROJECT_NAME)

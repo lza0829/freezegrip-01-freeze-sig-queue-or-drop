@@ -29,6 +29,50 @@ export default function Verify() {
               ))}
             </ul>
           )}
+          <h3>积压簿</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>组</th>
+                <th>码</th>
+                <th>任务</th>
+                <th>状态</th>
+                <th>投递</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(v.ledger || []).map((r) => (
+                <tr key={r.id}>
+                  <td>{r.group_id}</td>
+                  <td>{r.code}</td>
+                  <td>{r.task_id}</td>
+                  <td>{r.status}</td>
+                  <td>{r.delivered_at || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>沉没井</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>组</th>
+                <th>码</th>
+                <th>任务</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(v.sink || []).map((r) => (
+                <tr key={r.id}>
+                  <td>{r.group_id}</td>
+                  <td>{r.code}</td>
+                  <td>{r.task_id}</td>
+                  <td>{r.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </>
       )}
       {err && <p className="err">{err}</p>}

@@ -33,6 +33,10 @@ export const api = {
     req(`/组/${id}/在途写`, { method: "POST", body: JSON.stringify(body) }),
   signals: (group_id) =>
     req(group_id ? `/信号?group_id=${encodeURIComponent(group_id)}` : "/信号"),
+  ledger: (group_id) =>
+    req(group_id ? `/积压簿?group_id=${encodeURIComponent(group_id)}` : "/积压簿"),
+  sink: (group_id) =>
+    req(group_id ? `/沉没井?group_id=${encodeURIComponent(group_id)}` : "/沉没井"),
   writes: (group_id) =>
     req(group_id ? `/在途写?group_id=${encodeURIComponent(group_id)}` : "/在途写"),
   events: () => req("/事记"),

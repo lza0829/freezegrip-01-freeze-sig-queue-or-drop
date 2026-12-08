@@ -1,11 +1,12 @@
 from __future__ import annotations
-from app.db import db, one, log
+from app.db import begin, db, one, log
 
 
 def seed_if_empty() -> None:
     with db() as con:
         if one(con, "SELECT id FROM groups LIMIT 1"):
             return
+        begin(con)
         con.execute(
             "INSERT INTO groups(id, name, note) VALUES (?,?,?)",
             ("grp-alpha", "前台服务组甲", "种子甲组"),

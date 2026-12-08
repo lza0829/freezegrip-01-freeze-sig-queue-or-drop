@@ -16,8 +16,12 @@ export default function ThawAction() {
     setErr("");
     setMsg("");
     try {
-      await api.thaw(gid);
-      setMsg(`${gid} 已解冻`);
+      const r = await api.thaw(gid);
+      const d = r?.delivered?.length ?? 0;
+      const s = r?.sunk?.length ?? 0;
+      setMsg(
+        `${gid} 已解冻；积压簿投递 ${d} 笔，沉没井留 ${s} 笔未投递`
+      );
     } catch (e) {
       setErr(e.message);
     }

@@ -3,6 +3,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.db import db, rows
 from app.services import freeze as svc
+from app.services.sig_drop_sink import sink as drop_sink
+from app.services.sig_hold_queue import queue as hold_queue
 
 router = APIRouter()
 
@@ -96,6 +98,16 @@ def signals(group_id: str | None = None):
                 (group_id,),
             )
         return rows(con, "SELECT * FROM pending_signals ORDER BY id DESC LIMIT 50")
+
+
+@router.get("/积压簿")
+def hold_ledger(group_id: str | None = None):
+    return hold_queue.list_ledger(group_id)
+
+
+@router.get("/沉没井")
+def drop_sink_list(group_id: str | None = None):
+    return drop_sink.list_sink(group_id)
 
 
 @router.get("/在途写")

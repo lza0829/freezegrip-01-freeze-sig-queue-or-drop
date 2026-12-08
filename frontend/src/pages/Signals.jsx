@@ -8,10 +8,19 @@ export default function Signals() {
   const [tid, setTid] = useState("task-a1");
   const [sig, setSig] = useState("TERM");
   const [rows, setRows] = useState([]);
+  const [ledger, setLedger] = useState([]);
+  const [sink, setSink] = useState([]);
+  const [fate, setFate] = useState("");
   const [err, setErr] = useState("");
-  const reload = () => api.signals(gid).then(setRows).catch((e) => setErr(e.message));
+
+  const reload = () => {
+    api.signals(gid).then(setRows).catch((e) => setErr(e.message));
+    api.ledger(gid).then(setLedger).catch((e) => setErr(e.message));
+    api.sink(gid).then(setSink).catch((e) => setErr(e.message));
+  };
   useEffect(() => {
     api.groups().then(setGroups);
+    api.policy().then((p) => setFate(p.signal_fate));
   }, []);
   useEffect(() => {
     api.tasks(gid).then((t) => {
@@ -32,6 +41,10 @@ export default function Signals() {
   return (
     <div className="card">
       <h2>信号积压</h2>
+      <p className="muted">
+        本页「挂起信号口」是唯一入口：冻结中按听法钉命运进积压簿或沉没井，
+        未冻组一律直投。当前挂起窗信号命运：{fate || "读取中…"}
+      </p>
       <div className="row">
         <select value={gid} onChange={(e) => setGid(e.target.value)}>
           {groups.map((g) => (
@@ -56,12 +69,14 @@ export default function Signals() {
           投递信号
         </button>
       </div>
+      <h3>待投表</h3>
       <table>
         <thead>
           <tr>
             <th>任务</th>
             <th>信号</th>
             <th>状态</th>
+            <th>簿/井码</th>
             <th>时间</th>
           </tr>
         </thead>
@@ -71,7 +86,56 @@ export default function Signals() {
               <td>{r.task_id}</td>
               <td>{r.sig}</td>
               <td>{r.status}</td>
+              <td>{r.ledger_code || r.sink_code || "—"}</td>
               <td>{r.at}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>积压簿</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>码</th>
+            <th>任务</th>
+            <th>信号</th>
+            <th>状态</th>
+            <th>入簿</th>
+            <th>投递</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ledger.map((r) => (
+            <tr key={r.id}>
+              <td>{r.code}</td>
+              <td>{r.task_id}</td>
+              <td>{r.sig}</td>
+              <td>{r.status}</td>
+              <td>{r.enqueued_at}</td>
+              <td>{r.delivered_at || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>沉没井</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>码</th>
+            <th>任务</th>
+            <th>信号</th>
+            <th>缘由</th>
+            <th>沉没</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sink.map((r) => (
+            <tr key={r.id}>
+              <td>{r.code}</td>
+              <td>{r.task_id}</td>
+              <td>{r.sig}</td>
+              <td>{r.reason}</td>
+              <td>{r.dropped_at}</td>
             </tr>
           ))}
         </tbody>
